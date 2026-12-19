@@ -43,29 +43,13 @@ jobs:
           fi
 
           if [ ! -f "$TARGET" ]; then
-            printf '%s\n' \
-              'package com.se3ry.app;' \
-              '' \
-              'import android.app.Activity;' \
-              'import android.os.Bundle;' \
-              'import android.widget.TextView;' \
-              '' \
-              'public class MainActivity extends Activity {' \
-              '    @Override' \
-              '    protected void onCreate(Bundle savedInstanceState) {' \
-              '        super.onCreate(savedInstanceState);' \
-              '        TextView tv = new TextView(this);' \
-              '        tv.setText("Se3ry");' \
-              '        setContentView(tv);' \
-              '    }' \
-              '}' > "$TARGET"
+            echo "ERROR: MainActivity.java not found in app/src"
+            exit 1
           fi
 
           sed -i 's/\r$//' "$TARGET"
           sed -i '1s/^Package /package /' "$TARGET"
-          if ! grep -q '^package com\.se3ry\.app;' "$TARGET"; then
-            sed -i '1i package com.se3ry.app;' "$TARGET"
-          fi
+          grep -q '^package com\.se3ry\.app;' "$TARGET"
           ls -la "$TARGET"
 
       - name: Build Debug APK
