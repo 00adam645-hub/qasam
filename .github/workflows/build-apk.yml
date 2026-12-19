@@ -2,7 +2,8 @@ name: Build Se3ry APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -42,35 +43,29 @@ jobs:
           fi
 
           if [ ! -f "$TARGET" ]; then
-            cat <<'EOF' > "$TARGET"
-package com.se3ry.app;
-
-import android.app.Activity;
-import android.os.Bundle;
-import android.widget.TextView;
-
-public class MainActivity extends Activity {
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        TextView tv = new TextView(this);
-        tv.setText("Se3ry");
-        setContentView(tv);
-    }
-}
-EOF
+            printf '%s\n' \
+              'package com.se3ry.app;' \
+              '' \
+              'import android.app.Activity;' \
+              'import android.os.Bundle;' \
+              'import android.widget.TextView;' \
+              '' \
+              'public class MainActivity extends Activity {' \
+              '    @Override' \
+              '    protected void onCreate(Bundle savedInstanceState) {' \
+              '        super.onCreate(savedInstanceState);' \
+              '        TextView tv = new TextView(this);' \
+              '        tv.setText("Se3ry");' \
+              '        setContentView(tv);' \
+              '    }' \
+              '}' > "$TARGET"
           fi
 
           sed -i 's/\r$//' "$TARGET"
           sed -i '1s/^Package /package /' "$TARGET"
-
-          if grep -qE '^package[[:space:]]+' "$TARGET"; then
-            sed -i '1s/^package[[:space:]]\+[^;]*;/package com.se3ry.app;/' "$TARGET"
-          else
+          if ! grep -q '^package com\.se3ry\.app;' "$TARGET"; then
             sed -i '1i package com.se3ry.app;' "$TARGET"
           fi
-
-          head -n 5 "$TARGET"
           ls -la "$TARGET"
 
       - name: Build Debug APK
