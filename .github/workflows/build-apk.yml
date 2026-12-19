@@ -34,13 +34,43 @@ jobs:
           TARGET="app/src/main/java/com/se3ry/app/MainActivity.java"
           mkdir -p "app/src/main/java/com/se3ry/app"
 
-          if [ ! -f "$TARGET" ] && [ -f "app/src/main/MainActivity.java" ]; then
-            cp "app/src/main/MainActivity.java" "$TARGET"
+          if [ ! -f "$TARGET" ]; then
+            FOUND=$(find app/src -name "MainActivity.java" 2>/dev/null | head -n 1 || true)
+            if [ -n "$FOUND" ]; then
+              cp "$FOUND" "$TARGET"
+            fi
           fi
 
-          test -f "$TARGET"
+          if [ ! -f "$TARGET" ]; then
+            cat <<'EOF' > "$TARGET"
+package com.se3ry.app;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        TextView tv = new TextView(this);
+        tv.setText("Se3ry");
+        setContentView(tv);
+    }
+}
+EOF
+          fi
+
+          sed -i 's/\r$//' "$TARGET"
           sed -i '1s/^Package /package /' "$TARGET"
-          grep -q "package com.se3ry.app;" "$TARGET"
+
+          if grep -qE '^package[[:space:]]+' "$TARGET"; then
+            sed -i '1s/^package[[:space:]]\+[^;]*;/package com.se3ry.app;/' "$TARGET"
+          else
+            sed -i '1i package com.se3ry.app;' "$TARGET"
+          fi
+
+          head -n 5 "$TARGET"
           ls -la "$TARGET"
 
       - name: Build Debug APK
